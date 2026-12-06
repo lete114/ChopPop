@@ -1,7 +1,27 @@
-summary = "Break one block and pop the whole connected family at once."
+summary = "Break one block and every connected block of the same kind comes with it."
 description = """
-ChopPop chains the block you break into every connected block of the same kind, 26-neighbour, with separate limits for ordinary blocks and logs. Logs use a tree search, so diagonal trunks and acacia work. Every chained block goes through the normal player break flow, so tools, durability, enchantments, loot, experience, statistics and protection mods behave as usual, and drops merge at the origin. Hold the activation key to preview the chain; a harvest check hides the preview when your tool cannot collect the target.
+ChopPop breaks the block you mined together with every connected block of the same kind, so a vein, a wall of glass or a whole tree comes down in one action.
+
+### What it does
+
+- Follows the block you broke through all 26 neighbours (faces, edges and corners) and collects matching blocks, up to the limit you set.
+- Logs in `#minecraft:logs` use a separate tree search, so diagonal trunks, acacia and large trees work too.
+- Every chained block goes through the normal player break flow: tools, durability, enchantments, loot, experience, statistics and protection mods behave as usual.
+- Drops and experience merge at the block you broke; container contents stay where the container was.
+- Hold the activation key to see the chain outline before you break. A harvest check hides the preview when your held item cannot collect the target; creative mode is exempt.
+
+### Good to know
+
+- Ordinary blocks and logs have separate limits: 64 blocks and 1024 logs by default.
+- Over the log limit, the chain is cancelled and the origin breaks normally. A chunk that is not loaded cancels the chain and leaves the origin intact.
+- A Sunrise client needs ChopPop on both sides, because the server refuses mismatched mods. A vanilla client can still join and chains by sneaking.
+- Works with [LeafPop](https://github.com/lete114/LeafPop) for the leaves.
+
+Settings are in **Options > Mods > ChopPop > Config**; the activation key is under **Options > Controls**.
 """
+authors = ["lete114"]
+homepage = "https://github.com/lete114/ChopPop"
+issues = "https://github.com/lete114/ChopPop/issues"
 categories = ["game-mechanics", "utility"]
 
 [[screenshots]]
