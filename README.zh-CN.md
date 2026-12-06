@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Sunrise 26.3](https://img.shields.io/badge/Sunrise-26.3-6f42c1.svg)](https://playsunrise.net)
-[![Version](https://img.shields.io/badge/version-0.0.1-blue.svg)](sunrise-mod.toml)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](sunrise-mod.toml)
 
 **挖一块，连带一片。**
 
@@ -12,7 +12,7 @@ ChopPop 是一个 Sunrise 原生模组：你挖掉一块方块，它会把连在
 
 **简体中文** · [English](README.md)
 
-> 0.0.1 · Sunrise 26.3 · 原生 Rust · 客户端与服务端
+> 0.1.0 · Sunrise 26.3 · 原生 Rust · 客户端与服务端
 
 ## 截图
 
