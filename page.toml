@@ -1,0 +1,9 @@
+summary = "Break one block and pop the whole connected family at once."
+description = """
+ChopPop chains the block you break into every connected block of the same kind, 26-neighbour, with separate limits for ordinary blocks and logs. Logs use a tree search, so diagonal trunks and acacia work. Every chained block goes through the normal player break flow, so tools, durability, enchantments, loot, experience, statistics and protection mods behave as usual, and drops merge at the origin. Hold the activation key to preview the chain; a harvest check hides the preview when your tool cannot collect the target.
+"""
+categories = ["game-mechanics", "utility"]
+
+[[screenshots]]
+path = "page/chain-preview.png"
+caption = "The chain outline while the activation key is held"
