@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Sunrise 26.3](https://img.shields.io/badge/Sunrise-26.3-6f42c1.svg)](https://playsunrise.net)
-[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](sunrise-mod.toml)
+[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](sunrise-mod.toml)
 
 **Break one block. Pop the whole family.**
 
@@ -12,7 +12,7 @@ Every block in the chain is broken the way you broke the first one, so your tool
 
 **English** · [简体中文](README.zh-CN.md)
 
-> 0.1.0 · Sunrise 26.3 · native Rust · client and server
+> 0.1.1 · Sunrise 26.3 · native Rust · client and server
 
 ## Screenshots
 

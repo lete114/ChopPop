@@ -1,6 +1,6 @@
 id = "lete114_chop_pop"
 name = "ChopPop"
-version = "0.1.0"
+version = "0.1.1"
 description = "Break one block—ores, logs, grass, torches, crops and more—Pop! The whole chain drops. Hold the activation key (Shift by default); your tool's mining tier is respected. Rebind the key in Controls."
 authors = ["lete114"]
 license = "MIT"
