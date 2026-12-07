@@ -198,7 +198,10 @@ impl IPayloadHandler for ActivationHandler {
             // will send again on the next state change, and sneak remains the fallback.
             return Ok(());
         };
-        self.states.lock().unwrap().insert(player.uuid(), down != 0);
+        self.states
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(player.uuid(), down != 0);
         Ok(())
     }
 }
@@ -342,7 +345,12 @@ impl Hooks for ChainEverything {
             return Flow::Continue;
         };
         if options.activation == 1 {
-            let held = self.activation.lock().unwrap().get(&player.uuid()).copied();
+            let held = self
+                .activation
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .get(&player.uuid())
+                .copied();
             // A modded client's key state wins; a vanilla client has no entry, so the
             // default Shift binding behaves like sneak.
             let sneaking = player.is_secondary_use_active(host) == Some(true);
@@ -394,14 +402,14 @@ impl Hooks for ChainEverything {
         // The whole family is watched from the start, so a block that a neighbour update
         // pops during the origin's break still has its drops kept. Only the origin's
         // harvest answer is tested, to decide whether the held item can collect this kind.
-        *self.vein.lock().unwrap() = vein.clone();
-        *self.testing.lock().unwrap() = Some(origin);
+        *self.vein.lock().unwrap_or_else(|e| e.into_inner()) = vein.clone();
+        *self.testing.lock().unwrap_or_else(|e| e.into_inner()) = Some(origin);
         {
-            let mut kept = self.kept.lock().unwrap();
+            let mut kept = self.kept.lock().unwrap_or_else(|e| e.into_inner());
             kept.0.clear();
             kept.1 = 0;
         }
-        *self.harvest.lock().unwrap() = None;
+        *self.harvest.lock().unwrap_or_else(|e| e.into_inner()) = None;
 
         // Remember the tool before the origin's wear, so a tool that breaks on the origin
         // still stops the chain instead of leaving the rest to a bare hand.
@@ -410,24 +418,28 @@ impl Hooks for ChainEverything {
         // Break the origin ourselves first, so `player_harvest_check` has answered before
         // the chain is decided. The nested break sees `busy` and runs vanilla's way.
         let broke_origin = player.destroy_block(host, origin, false);
-        *self.testing.lock().unwrap() = None;
+        *self.testing.lock().unwrap_or_else(|e| e.into_inner()) = None;
         if !broke_origin {
             // The game refused (protection, adventure rules, bedrock, air): nothing broke.
             // Stop the original break too, so a refusal from the nested break is not
             // overridden by the event that started this chain.
-            self.vein.lock().unwrap().clear();
-            self.kept.lock().unwrap().0.clear();
-            self.kept.lock().unwrap().1 = 0;
+            self.vein.lock().unwrap_or_else(|e| e.into_inner()).clear();
+            self.kept
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .0
+                .clear();
+            self.kept.lock().unwrap_or_else(|e| e.into_inner()).1 = 0;
             return Flow::Cancel;
         }
 
-        let harvest = *self.harvest.lock().unwrap();
+        let harvest = *self.harvest.lock().unwrap_or_else(|e| e.into_inner());
         let creative = player.is_creative(host).unwrap_or(false);
         if options.require_harvest && !creative && harvest == Some(false) {
             // The player may break this block but cannot collect it with what they hold
             // (stone by hand, iron ore with a wooden pickaxe). Stop after the one block;
             // any drops the game did roll still pop at the origin.
-            self.vein.lock().unwrap().clear();
+            self.vein.lock().unwrap_or_else(|e| e.into_inner()).clear();
             finish_chain(host, player, origin, &self.kept);
             return Flow::Cancel;
         }
@@ -451,7 +463,7 @@ impl Hooks for ChainEverything {
             }
             player.destroy_block(host, pos, false);
         }
-        self.vein.lock().unwrap().clear();
+        self.vein.lock().unwrap_or_else(|e| e.into_inner()).clear();
         finish_chain(host, player, origin, &self.kept);
 
         // The origin is already broken, by the first call.
@@ -463,8 +475,13 @@ impl Hooks for ChainEverything {
             return Flow::Continue;
         }
         let pos = [event.pos.x, event.pos.y, event.pos.z];
-        if self.vein.lock().unwrap().contains(&pos) {
-            let mut kept = self.kept.lock().unwrap();
+        if self
+            .vein
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .contains(&pos)
+        {
+            let mut kept = self.kept.lock().unwrap_or_else(|e| e.into_inner());
             kept.0.extend(event.drops.drain(..).map(|drop| drop.stack));
             kept.1 += std::mem::take(&mut event.experience);
         }
@@ -478,8 +495,8 @@ impl Hooks for ChainEverything {
         }
         // Only the origin's answer matters; a block that a neighbour update pops during
         // the origin's break may be asked too, at its own position.
-        if *self.testing.lock().unwrap() == Some(event.pos) {
-            *self.harvest.lock().unwrap() = Some(event.can_harvest);
+        if *self.testing.lock().unwrap_or_else(|e| e.into_inner()) == Some(event.pos) {
+            *self.harvest.lock().unwrap_or_else(|e| e.into_inner()) = Some(event.can_harvest);
         }
     }
 
@@ -548,7 +565,10 @@ impl Hooks for ChainEverything {
 
     fn player_logged_out(&self, _: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
         // A returning player must send their key state again; never keep a stale one.
-        self.activation.lock().unwrap().remove(&event.player);
+        self.activation
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&event.player);
     }
 }
 
@@ -559,7 +579,7 @@ fn finish_chain(
     origin: [i32; 3],
     kept: &Mutex<(Vec<ItemStack>, u32)>,
 ) {
-    let (stacks, experience) = std::mem::take(&mut *kept.lock().unwrap());
+    let (stacks, experience) = std::mem::take(&mut *kept.lock().unwrap_or_else(|e| e.into_inner()));
     let Some(level) = player.level(host) else {
         return;
     };

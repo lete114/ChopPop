@@ -204,7 +204,7 @@ pub(crate) fn update(host: &dyn ClientHost, cache: &Mutex<PreviewCache>) {
         options,
     };
     {
-        let mut cache = cache.lock().unwrap();
+        let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
         cache.ticks_since_update = cache.ticks_since_update.saturating_add(1);
         if cache.key.as_ref() == Some(&key) && cache.ticks_since_update < PREVIEW_REFRESH_TICKS {
             return;
@@ -220,7 +220,7 @@ pub(crate) fn update(host: &dyn ClientHost, cache: &Mutex<PreviewCache>) {
     };
 
     let next_edges = Arc::new(edges);
-    let mut cache = cache.lock().unwrap();
+    let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
     let same_key = cache.key == Some(key);
     cache.key = Some(key);
     cache.edges = next_edges;
@@ -230,7 +230,7 @@ pub(crate) fn update(host: &dyn ClientHost, cache: &Mutex<PreviewCache>) {
 }
 
 fn clear(cache: &Mutex<PreviewCache>) {
-    let mut cache = cache.lock().unwrap();
+    let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
     cache.key = None;
     cache.edges = Arc::new(Vec::new());
     cache.ticks_since_update = 0;
@@ -352,7 +352,7 @@ fn suppresses_vanilla_highlight(key_pos: Option<[i32; 3]>, submitted: bool, pos:
 
 /// Whether the client should cancel the vanilla outline for `pos`.
 pub(crate) fn hides_vanilla_highlight(cache: &Mutex<PreviewCache>, pos: [i32; 3]) -> bool {
-    let cache = cache.lock().unwrap();
+    let cache = cache.lock().unwrap_or_else(|e| e.into_inner());
     suppresses_vanilla_highlight(cache.key.map(|key| key.pos), cache.submitted, pos)
 }
 
@@ -360,11 +360,11 @@ pub(crate) fn hides_vanilla_highlight(cache: &Mutex<PreviewCache>, pos: [i32; 3]
 /// through-wall line for occluded edges.
 pub(crate) fn draw(event: &mut SubmitCustomGeometryEvent<'_>, cache: &Mutex<PreviewCache>) {
     let (key, edges) = {
-        let cache = cache.lock().unwrap();
+        let cache = cache.lock().unwrap_or_else(|e| e.into_inner());
         (cache.key, cache.edges.clone())
     };
     if edges.is_empty() {
-        let mut cache = cache.lock().unwrap();
+        let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
         if cache.key == key {
             cache.submitted = false;
         }
@@ -376,7 +376,7 @@ pub(crate) fn draw(event: &mut SubmitCustomGeometryEvent<'_>, cache: &Mutex<Prev
     let layers = preview_layers(edges.len(), remaining);
     let capacity = match layers {
         PreviewLayers::None => {
-            let mut cache = cache.lock().unwrap();
+            let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
             if cache.key == key {
                 cache.submitted = false;
             }
@@ -426,7 +426,7 @@ pub(crate) fn draw(event: &mut SubmitCustomGeometryEvent<'_>, cache: &Mutex<Prev
     }
 
     let submitted = event.draw.lines(&lines).is_ok();
-    let mut cache = cache.lock().unwrap();
+    let mut cache = cache.lock().unwrap_or_else(|e| e.into_inner());
     if cache.key == key {
         cache.submitted = submitted;
     }
